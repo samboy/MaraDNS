@@ -29,7 +29,7 @@ security bug report, some guidelines:
 * If the attack requires sending 268,435,456 packets to spoof a reply, 
   this is a known weakness with the DNS protocol. These kinds of “attacks” 
   are rejected.  Likewise, it’s not a valid security report if that 
-  268,435,456 number is reduced by changing recurse_number_ports. 
+  268,435,456 number is reduced by changing `recurse_number_ports`. 
 * If the attack requires sniffing DNS packets sent by Deadwood in transit, 
   this is another known weakness with the DNS protocol. 
 * If the attack requires recursive_acl to have a value besides 
