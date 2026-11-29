@@ -32,8 +32,8 @@ security bug report, some guidelines:
   268,435,456 number is reduced by changing `recurse_number_ports`. 
 * If the attack requires sniffing DNS packets sent by Deadwood in transit, 
   this is another known weakness with the DNS protocol. 
-* If the attack requires recursive_acl to have a value besides 
-  `127.0.0.0/8`, `192.168.X.0/24`, `172.16-31.0.0/16`, or `10.0.0.0/8`,
+* If the attack requires recursive_acl to have a value besides one of
+  `127.0.0.0/8`, `192.168.`X`.0/24`, `172.`16-31`.0.0/16`, or `10.0.0.0/8`,
   the report will probably be rejected. Deadwood is designed to be run 
   on a closed network. Exception: Remote code execution (Note a remote 
   code execution exploit has never been found with MaraDNS or Deadwood). 
@@ -47,6 +47,10 @@ security bug report, some guidelines:
   resolving. Deadwood assumes users on a local LAN with recursive rights
   are not going to try to shut down Deadwood with a continuous local
   DDOS attack.
+* There are known issues with the DNS-over-TCP service in Deadwood;
+  DNS-over-TCP is disabled by default in Deadwood, and the documentation
+  says to not enable it.  Security issues with DNS-over-TCP in Deadwood 
+  are of lower priority than other issues.
 * I will accept any report (with the seven programs listed
   above) which reports a Valgrind warning (either a memory leak, or
   uninitialized/unallocated memory being accessed). Please provide a

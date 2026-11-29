@@ -15,7 +15,8 @@ bug is:
   knock MaraDNS offline with a remote “packet of death”.  Temporary 
   putting MaraDNS offline with a flooding attack does not count.
   Issues with Deadwood’s DNS-over-TCP do not count either.
-  A bug like this hasn’t been found in MaraDNS since 2023.
+  A bug like this has only been found in MaraDNS twice in the last
+  25 years, and no bug like this has been found since 2023.
 
 Any other security bugs do not merit a new release of MaraDNS.
 
