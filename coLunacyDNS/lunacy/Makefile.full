@@ -2,6 +2,19 @@
 # This makefile will include spawner and LFS
 # To make with editline support, install editline and ncurses, then type
 # in "make -f Makefile.full linux"
+# To compile Lunacy:
+# Install ncurses.  This usually comes with one distro, e.g.
+# in Rocky Linux 10 use `dnf install ncurses-devel`
+# Install editline (a BSD licensed clone of readline).  This is
+# in the directory webpage/editline/editline-2.0.0.tar.xz
+# (e.g. `tar xvJf editline-2.0.0.tar.xz ; cd editline-2.0.0 ; ./configure `
+#  then `make ; sudo make install`)
+# Go in the coLunacyDNS/lunacy (this directory!)
+# Then do the following commands:
+# make -f Makefile.full linux
+# cp /usr/local/lib/libeditline.a .
+# gcc -std=c99 -o lunacy  lua.o liblua.a libeditline.a -lm -lutil -Wl,-E -ldl -lncurses -L/usr/local/lib/
+# cp lunacy /usr/local/bin/
 
 # == CHANGE THE SETTINGS BELOW TO SUIT YOUR ENVIRONMENT =======================
 
