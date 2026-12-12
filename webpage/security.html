@@ -76,7 +76,7 @@ known security issues.
 
 <ul>
 
-<li><a href=download.html>MaraDNS and Deadwood 3.5.0039</a>
+<li><a href=download.html>MaraDNS and Deadwood 3.5.0040</a>
 
 </ul>
 
@@ -1070,6 +1070,19 @@ CVE number: <a href="https://github.com/advisories/GHSA-8wr7-69hr-44pw"
 >CVE-2026-40719</a><br>
 Impact: It takes about a minute to release resources if Deadwood is asked to
 recursively resolve a name whose glueless NS servers point to a NXDOMAIN.
+     <li> One person claimed it was possible to forge DNS replies unless
+          Deadwood read all of a large UDP packet received.  I cannot see
+          how this results in a real world exploit, but patched in
+          MaraDNS 3.5.0040.<p>
+     <li> In the unusual case of having an entry of “X” in the ip4 or ip6
+          dictionary variable, a person with recursive permission could
+          send Deadwood a single packet of death.  Patched in MaraDNS 
+          3.5.0040.<p>
+     <li> A malformed upstream packet could cause Deadwood to temporarily
+          allocate one megabyte of memory.  Patched in MaraDNS 3.5.0040.<p>
+     <li> We did not check the NS or AR sections of a reply for an
+          improper RFC1918 or blocklisted IP address.  Patched in MaraDNS
+          3.5.0040.<p>
 </ul>
 <!-- begin footer -->
 </div></div>
