@@ -12,6 +12,8 @@ MaraDNS changelog
 	  send Deadwood a single packet of death.
        3. A malformed upstream packet could cause Deadwood to temporarily
           allocate one megabyte of memory.
+       4. We did not check the NS or AR sections of a reply for an
+          improper RFC1918 or blocklisted IP address.
      * Deadwood uses clock_gettime() instead of reading uninitialized
        allocated memory to get entropy (exception: The version of 
        Deadwood compiled by GCC 3.4.2 from over two decades ago still
