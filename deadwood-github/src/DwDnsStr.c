@@ -1,4 +1,4 @@
-/* Copyright (c) 2009-2022 Sam Trenholme
+/* Copyright (c) 2009-2026 Sam Trenholme
  *
  * TERMS
  *
@@ -44,6 +44,14 @@ dns_string *dwc_init_dns_str(int32_t ancount, int32_t nscount,
         out->ns = 0;
         out->ar = 0;
         if(ancount < 0 || nscount < 0 || arcount < 0) {
+                goto catch_dwc_init_dns_str;
+        }
+        /* Since DNS packets are 512 bytes or smaller, a DNS packet needs
+         * to have 50 or fewer records.  Since malformed packets can have
+         * huge values for an/ns/arcount let’s keep the values sane so a
+         * malicious upstream server can’t make Deadwood temporarily allocate
+         * a megabyte or so of memory. */
+        if(ancount + nscount + arcount > 55) {
                 goto catch_dwc_init_dns_str;
         }
         out->an = dw_malloc((ancount * sizeof(uint16_t) * 2) + 2);
