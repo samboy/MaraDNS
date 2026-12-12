@@ -1,4 +1,4 @@
-/* Copyright (c) 2007-2022 Sam Trenholme and others
+/* Copyright (c) 2007-2026 Sam Trenholme and others
  *
  * TERMS
  *
@@ -608,6 +608,9 @@ int get_reply_from_cache(dw_str *query, sockaddr_all_T *client,
                 /* This is a copy paste from get_local_udp_packet */
                 unsigned char *answer;
                 answer = make_synth_not_there_answer(orig_packet,&orig_len,0);
+                if(answer == 0) {
+                        goto catch_get_reply_from_cache;
+                }
 
                 /* Flag this as an answer */
                 answer[2] |= 0x80;
