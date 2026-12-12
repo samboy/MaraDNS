@@ -606,7 +606,7 @@ int dwc_has_bad_ip(dw_str *answer, dwd_dict *blocklist_hash) {
         }
 
         look = dwc_make_dns_str(answer);
-        if(look == 0 || look->an == 0) {
+        if(look == 0 || look->an == 0 || look->ns == 0 || look->ar == 0) {
                 goto catch_has_bad_ip;
         }
 
@@ -628,6 +628,65 @@ int dwc_has_bad_ip(dw_str *answer, dwd_dict *blocklist_hash) {
                 } else if(type == 28 /* AAAA record */) {
                         ip = dw_substr(answer,
                                 look->an[(counter * 2) + 1] + 10,16,1);
+                        if(dwc_check_ip(blocklist_hash,ip) != 0) {
+                                dwc_zap_dns_str(look);
+                                dw_destroy(ip);
+                                return 1;
+                        }
+                        dw_destroy(ip);
+                        ip = 0;
+                }
+
+        }
+        /* NoraQiu via an AI-assisted report think it’s important to also 
+         * check the NS and AR part of a reply.  I disagree; a proper stub 
+         * resolver should ignore the NS/AR part.  But, to humor them.... */
+        for(counter = 0; counter < look->nscount; counter++) {
+                type = dw_fetch_u16(answer,look->ns[(counter * 2) + 1]);
+                if(type == 1 /* A record */ ) {
+                        ip = dw_substr(answer,
+                                look->ns[(counter * 2) + 1] + 10,4,1);
+                        if(dwc_check_ip(blocklist_hash,ip) != 0) {
+                                dw_log_dwstrip(
+"IP in NS blocked. Check filter_rfc1918 or ip_blocklist to allow IP ",
+                                                ip,10);
+                                dwc_zap_dns_str(look);
+                                dw_destroy(ip);
+                                return 1;
+                        }
+                        dw_destroy(ip);
+                        ip = 0;
+                } else if(type == 28 /* AAAA record */) {
+                        ip = dw_substr(answer,
+                                look->ns[(counter * 2) + 1] + 10,16,1);
+                        if(dwc_check_ip(blocklist_hash,ip) != 0) {
+                                dwc_zap_dns_str(look);
+                                dw_destroy(ip);
+                                return 1;
+                        }
+                        dw_destroy(ip);
+                        ip = 0;
+                }
+
+        }
+        for(counter = 0; counter < look->arcount; counter++) {
+                type = dw_fetch_u16(answer,look->ar[(counter * 2) + 1]);
+                if(type == 1 /* A record */ ) {
+                        ip = dw_substr(answer,
+                                look->ar[(counter * 2) + 1] + 10,4,1);
+                        if(dwc_check_ip(blocklist_hash,ip) != 0) {
+                                dw_log_dwstrip(
+"IP in AR blocked. Check filter_rfc1918 or ip_blocklist to allow IP ",
+                                                ip,10);
+                                dwc_zap_dns_str(look);
+                                dw_destroy(ip);
+                                return 1;
+                        }
+                        dw_destroy(ip);
+                        ip = 0;
+                } else if(type == 28 /* AAAA record */) {
+                        ip = dw_substr(answer,
+                                look->ar[(counter * 2) + 1] + 10,16,1);
                         if(dwc_check_ip(blocklist_hash,ip) != 0) {
                                 dwc_zap_dns_str(look);
                                 dw_destroy(ip);
