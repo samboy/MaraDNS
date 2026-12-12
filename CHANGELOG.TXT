@@ -1,5 +1,30 @@
 MaraDNS changelog
 
+   maradns-3.5.0040:
+   This is a stable release of MaraDNS:
+
+     * AI-assisted security reports patched.  
+       1. One person claimed it was possible to forge DNS replies unless
+          Deadwood read all of a large UDP packet received.  I cannot see
+	  how this results in a real world exploit.
+       2. In the unusual case of having an entry of “X” in the ip4 or ip6
+          dictionary variable, a person with recursive permission could
+	  send Deadwood a single packet of death.
+       3. A malformed upstream packet could cause Deadwood to temporarily
+          allocate one megabyte of memory.
+     * Deadwood uses clock_gettime() instead of reading uninitialized
+       allocated memory to get entropy (exception: The version of 
+       Deadwood compiled by GCC 3.4.2 from over two decades ago still
+       uses uninitialized memory as an entropy source).  Yes, Deadwood
+       *also* uses /dev/urandom (CryptGenRandom in MinGW/Win32) for 
+       entropy, but this gives security on systems where
+       urandom/CryptGenRandom might not be secure.
+     * Add recipe for compiling lunacy with editline support in modern
+       Linux, so we can have a GPL-free lunacy with up arrow history 
+       support
+
+     (2026-12-12)
+
    maradns-3.5.0039:
    This is a stable release of MaraDNS:
 
