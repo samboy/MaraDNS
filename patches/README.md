@@ -19,6 +19,12 @@ AI assistance:
   the heap to the network.  Dated: 2026-09-01  MaraDNS 3.5.0039 and later
   has this patch already applied.
 
+* [NoraQiu patch](MaraDNS-NoraQiu.patch.txt).  NoraQiu found two very minor
+  security issues, and a medium impact security issue: In the very unusual
+  case of either `ip4` or `ip6` having an entry with the value “X”, a
+  malicious attacker with recursive permission could knock Deadwood
+  offline with a single “packet of death”.
+
 As of 2026-09-01 (commit 0f46565c142377ab415d6c56a0e7ddd488ecc4f6), all 
 known (3 of them) security bugs found by AI have been patched.
 
@@ -29,6 +35,10 @@ While these patches do not fix a known security bugs, they are useful
 
 * [Patch to make sure shift used for netmask doesn’t trigger undefined 
   behavior](MaraDNS-maskShift.patch.txt)
+
+* [Patch to make sure we read all of a large UDP 
+  packet](MaraDNS-multiUDPreads.patch.txt).  Someone claims this is a 
+  security issue, but I can’t see the exploit.  Patched anyway.
 
 ### CVE-2026-40719
 
