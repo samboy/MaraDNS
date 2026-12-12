@@ -14,6 +14,8 @@ csv2["example.com."] = "db.example.com"
 EOF
 
 cat > db.example.com << EOF
+% NS ga.%
+% NS gb.%
 la.% A 192.168.254.126
 lb.% A 172.18.254.126
 lc.% A 10.254.254.126
