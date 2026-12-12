@@ -22,6 +22,7 @@ MaraDNS changelog
      * Add recipe for compiling lunacy with editline support in modern
        Linux, so we can have a GPL-free lunacy with up arrow history 
        support
+     * Win32 binary of lunacy added
 
      (2026-12-12)
 
