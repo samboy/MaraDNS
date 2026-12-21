@@ -1,5 +1,15 @@
 MaraDNS changelog
 
+   maradns-3.5.0041:
+   This is a stable release of MaraDNS:
+
+     * AI-assisted security reports patched.  
+       1. Make sure upstream CD bit is set to 0
+       2. Make sure TCP upstream connections are closed
+       3. Make sure TCP `send` parameter is initialized
+
+     (2026-12-21)
+
    maradns-3.5.0040:
    This is a stable release of MaraDNS:
 
