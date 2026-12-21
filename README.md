@@ -14,7 +14,8 @@ bug is:
 * Permanent remote denial of service.  This is a bug where someone can
   knock MaraDNS offline with a remote “packet of death”.  Temporary 
   putting MaraDNS offline with a flooding attack does not count.
-  Issues with Deadwood’s DNS-over-TCP do not count either.
+  Issues with Deadwood’s DNS-over-TCP do not count either, even if 
+  the issue causes the entire Deadwood service to shut down.
   A bug like this has only been found in MaraDNS twice in the last
   25 years, and no bug like this has been found since 2023.
 
