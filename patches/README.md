@@ -25,6 +25,9 @@ AI assistance:
   malicious attacker with recursive permission could knock Deadwood
   offline with a single “packet of death”.
 
+* [CD bit patch](MaraDNS-CDbit.patch.txt).  Make sure the CD bit is
+  cleared from an upstream reply.  Security implications are unknown.
+
 As of 2026-09-01 (commit 0f46565c142377ab415d6c56a0e7ddd488ecc4f6), all 
 known (3 of them) security bugs found by AI have been patched.
 

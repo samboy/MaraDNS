@@ -1,0 +1,24 @@
+commit 56bc982b36aacf40fc2d65e6d5f7e6a298519cde
+Author: Sam Trenholme <git@samiam.org>
+Date:   Mon Dec 21 09:46:36 2026 -0600
+
+    Deadwood: Clear upstream CD bit
+    
+    I got a report from DrNbnonono that leaving the CD bit set can
+    have security implications.
+    
+    It’s a one line patch, so I will clear this bit upstream.
+
+diff --git a/deadwood-github/src/DwUdpSocket.c b/deadwood-github/src/DwUdpSocket.c
+index e3b17c1..584e6a3 100644
+--- a/deadwood-github/src/DwUdpSocket.c
++++ b/deadwood-github/src/DwUdpSocket.c
+@@ -1305,6 +1305,8 @@ int get_rem_udp_packet_core(unsigned char *a, ssize_t count,
+                 a[2] &= 0xfd;
+         }
+ 
++        a[3] &= 0xef; /* Clear upstream CD bit */
++
+         if((a[2] & 0x02) == 0x00) { /* If not truncated */
+                 fflush(stdout);
+                 cache_dns_reply_return_value = cache_dns_reply(a,count,b,0);
