@@ -1,4 +1,4 @@
-/* Copyright (c) 2007-2024 Sam Trenholme
+/* Copyright (c) 2007-2026 Sam Trenholme
  *
  * TERMS
  *
@@ -85,7 +85,9 @@
 #else /* MINGW */ /* The following are defined for *NIX */
 #define SCKT_ERR errno
 #define SOCKET int
+/* Win32 defined INVALID_SOCKET; let’s do so for *NIX */
 #define INVALID_SOCKET -1
+/* Win32 defines closesocket(); let’s do so for *NIX */
 #define closesocket(a) close(a)
 #define make_socket_nonblock(a) fcntl(a,F_SETFL,O_NONBLOCK)
 #endif /* MINGW */
