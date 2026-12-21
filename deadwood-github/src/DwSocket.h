@@ -85,7 +85,7 @@
 #else /* MINGW */ /* The following are defined for *NIX */
 #define SCKT_ERR errno
 #define SOCKET int
-/* Win32 defined INVALID_SOCKET; let’s do so for *NIX */
+/* Win32 defines INVALID_SOCKET; let’s do so for *NIX */
 #define INVALID_SOCKET -1
 /* Win32 defines closesocket(); let’s do so for *NIX */
 #define closesocket(a) close(a)
