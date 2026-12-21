@@ -406,6 +406,7 @@ void tcp_truncated_retry(int b, dw_str *query, int id, int udp_id, int is_up) {
         memcpy(tcp_pend[b].buffer + 2, tmp->str, tmp->len); /* DNS query */
         tcp_pend[b].state = 3; /* Send buffer upstream */
         tcp_pend[b].got = 0; /* No bytes sent */
+        tcp_pend[b].sent = 0; /* NoraQiu saw we need to initialize this */
         tcp_pend[b].wanted = tmp->len + 2; /* Send entire packet */
 
         /* Connect to upstream server over TCP */
