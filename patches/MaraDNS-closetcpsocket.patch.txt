@@ -1,0 +1,87 @@
+commit 01f6be74660852fe19a081cb3b21d922fa4ffc13
+Author: Sam Trenholme <git@samiam.org>
+Date:   Mon Dec 21 11:10:10 2026 -0600
+
+    Nora Qiu says more open sockets should be closed.  Done.
+
+diff --git a/deadwood-github/src/DwTcpSocket.c b/deadwood-github/src/DwTcpSocket.c
+index 4379524..466ce5f 100644
+--- a/deadwood-github/src/DwTcpSocket.c
++++ b/deadwood-github/src/DwTcpSocket.c
+@@ -57,6 +57,13 @@ extern u_long dont_block;
+ extern void windows_socket_start();
+ #endif /* MINGW */
+ 
++/* Nora Qiu says we need to close more sockets */
++void closesockets(SOCKET a, SOCKET b) {
++        if(a != INVALID_SOCKET) {closesocket(a);}
++        if(b != INVALID_SOCKET) {closesocket(b);}
++        return;
++}
++  
+ /* The upstream server we will connect to (round robin rotated) */
+ 
+ /* Allocate the memory for the list of the open remote TCP connections.
+@@ -179,7 +186,7 @@ void local_tcp_accept(SOCKET s) {
+         init_tcp_pend(b);
+         tcp_pend[b].buffer = dw_malloc(3); /* To put the two bytes we want */
+         if(tcp_pend[b].buffer == 0) {
+-                closesocket(local);
++                closesockets(local, tcp_pend[b].upstream);
+                 reset_tcp_pend(b);
+                 return;
+         }
+@@ -235,7 +242,7 @@ void tcp_process_data(int b) {
+                 free(tcp_pend[b].buffer);
+                 tcp_pend[b].buffer = 0;
+                 if(wanted < 12) {
+-                        closesocket(tcp_pend[b].local);
++                        closesockets(tcp_pend[b].local, tcp_pend[b].upstream);
+                         reset_tcp_pend(b);
+                         return;
+                 }
+@@ -259,7 +266,7 @@ void tcp_to_udp(int b) {
+         local_id = get_dns_qid((void *)tcp_pend[b].buffer, tcp_pend[b].wanted,
+                         2);
+         if(local_id == -1) {
+-                closesocket(tcp_pend[b].local);
++                closesockets(tcp_pend[b].local, tcp_pend[b].upstream);
+                 reset_tcp_pend(b);
+                 return;
+         }
+@@ -268,7 +275,7 @@ void tcp_to_udp(int b) {
+         query = dw_get_dname_type((void *)tcp_pend[b].buffer,12,
+                 tcp_pend[b].wanted);
+         if(query == 0) {
+-                closesocket(tcp_pend[b].local);
++                closesockets(tcp_pend[b].local, tcp_pend[b].upstream);
+                 reset_tcp_pend(b);
+                 return;
+         }
+@@ -336,7 +343,7 @@ void tcp_send_wanted(int b) {
+                 tcp_pend[b].die = get_time() +
+                         ((int64_t)timeout_seconds_tcp << 8);
+         } else {
+-                closesocket(tcp_pend[b].local);
++                closesockets(tcp_pend[b].local, tcp_pend[b].upstream);
+                 reset_tcp_pend(b);
+         }
+ }
+@@ -425,7 +432,7 @@ catch_tcp_truncated_retry:
+         if(tmp != 0) {
+                 dw_destroy(tmp);
+         }
+-        closesocket(tcp_pend[b].local);
++        closesockets(tcp_pend[b].local, tcp_pend[b].upstream);
+         reset_tcp_pend(b);
+ }
+ 
+@@ -591,7 +598,7 @@ void kill_tcp_expired() {
+         int a = 0;
+         for(a = 0; a < max_tcp_procs; a++) {
+                 if(tcp_pend[a].die > 0 && tcp_pend[a].die < get_time()) {
+-                        closesocket(tcp_pend[a].local);
++                        closesockets(tcp_pend[a].local,tcp_pend[a].upstream);
+                         reset_tcp_pend(a);
+                 }
+         }
