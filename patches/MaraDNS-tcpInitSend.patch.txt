@@ -1,0 +1,18 @@
+commit b51f0e9e7bea800eff141db490100d9087de13be
+Author: Sam Trenholme <git@samiam.org>
+Date:   Mon Dec 21 11:28:31 2026 -0600
+
+    DwTcpSocket.c: Make sure tcp_pend[b].sent is initialized
+
+diff --git a/deadwood-github/src/DwTcpSocket.c b/deadwood-github/src/DwTcpSocket.c
+index 466ce5f..4d7a31a 100644
+--- a/deadwood-github/src/DwTcpSocket.c
++++ b/deadwood-github/src/DwTcpSocket.c
+@@ -406,6 +406,7 @@ void tcp_truncated_retry(int b, dw_str *query, int id, int udp_id, int is_up) {
+         memcpy(tcp_pend[b].buffer + 2, tmp->str, tmp->len); /* DNS query */
+         tcp_pend[b].state = 3; /* Send buffer upstream */
+         tcp_pend[b].got = 0; /* No bytes sent */
++        tcp_pend[b].sent = 0; /* NoraQiu saw we need to initialize this */
+         tcp_pend[b].wanted = tmp->len + 2; /* Send entire packet */
+ 
+         /* Connect to upstream server over TCP */
