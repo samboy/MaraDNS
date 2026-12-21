@@ -1305,6 +1305,8 @@ int get_rem_udp_packet_core(unsigned char *a, ssize_t count,
                 a[2] &= 0xfd;
         }
 
+        a[3] &= 0xef; /* Clear upstream CD bit */
+
         if((a[2] & 0x02) == 0x00) { /* If not truncated */
                 fflush(stdout);
                 cache_dns_reply_return_value = cache_dns_reply(a,count,b,0);
