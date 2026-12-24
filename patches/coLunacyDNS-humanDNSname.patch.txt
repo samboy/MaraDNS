@@ -1,0 +1,85 @@
+commit de69799ccb3b91b86afc32771cb6b525d3a5d932
+Author: Sam Trenholme <git@samiam.org>
+Date:   Thu Dec 24 11:03:26 2026 -0600
+
+    coLunacyDNS.c: Fix issue found with AI generated security report
+    
+    The issue was this: humanDNSname() didn’t do any input bounds checking.
+    
+    So, DNS names which were truncated would result in uninitialized memory
+    being read.  This is fixed by having humanDNSname() do input bounds
+    checking.
+    
+    The AI security report says there is a packet of death, but only if one
+    points to a malicious upstream server.  I think it’s safe to assume
+    that people will have coLunacyDNS point to trusted upstream servers,
+    so while, yes, this needs to be patched, no, this is not a “packet of
+    death” which merits an out of band release.
+    
+    MaraDNS 3.5.0042, slated for release on March 12, 2027, will have this
+    fix.
+    
+    I don’t know anyone who uses coLunacyDNS in the real world.
+
+diff --git a/coLunacyDNS/coLunacyDNS.c b/coLunacyDNS/coLunacyDNS.c
+index 186984a..355bee7 100644
+--- a/coLunacyDNS/coLunacyDNS.c
++++ b/coLunacyDNS/coLunacyDNS.c
+@@ -936,13 +936,14 @@ void printBinary(char *s, int len) {
+ 
+ /* Convert a raw over-the-wire DNS name (in) in to a human-readable
+  * name.  Anything that is not [A-Za-z0-9\-\_] is converted in to {hex}
+- * where "hex" is a hex number.  Return the length of the DNS name.
++ * where "hex" is a hex number.  Return the length of the "in" DNS name.
+  * Compression pointer support.
+  */
+-int humanDNSname(unsigned char *in, char *out, int max) {
++int humanDNSname(unsigned char *in, char *out, int max, int lenIn) {
+         int labelLen = 0;
+         int inPoint = 0;
+         int outPoint = 0;
++        if(inPoint >= lenIn) { return -1; }
+         labelLen = in[inPoint];
+ 	
+ 	if(labelLen >= 64 || labelLen < 0) { // Compression pointer
+@@ -955,7 +956,9 @@ int humanDNSname(unsigned char *in, char *out, int max) {
+ 
+         while(labelLen > 0) {
+                 char see = 0;
+-                if(inPoint >= max || outPoint >= max) { return -1; }
++                if(inPoint >= max || outPoint >= max || inPoint >= lenIn + 1) { 
++                        return -1; 
++                }
+                 inPoint++;
+                 see = in[inPoint];
+                 if((see >= '0' && see <= '9') ||
+@@ -987,6 +990,7 @@ int humanDNSname(unsigned char *in, char *out, int max) {
+                 labelLen--;
+                 if(labelLen == 0) {
+                         inPoint++;
++                        if(inPoint >= lenIn) { return -1; }
+                         labelLen = in[inPoint];
+ 			if(labelLen >= 64 || labelLen < 0) { // Comp. pointer
+         			if(outPoint + 1 >= max) {return -1;}
+@@ -1673,9 +1677,11 @@ void resumeThread(int n) {
+ 
+ 
+ 		// Look in DNS packet for first A (IPv4 IP) record
++		// Note that "count" does not change in this loop
+ 		while(count > 12 && place < 450 && DNSanswer == 0) {
+ 			int len;
+-			len = humanDNSname(in + place, discard, 500-place);
++			len = humanDNSname(in + place, discard, 500-place,
++                                           count - place);
+ 			if(len < 0) { break ; }
+ 			if(place > 450) { break; }	
+ 			place += len;
+@@ -1878,7 +1884,7 @@ void processQueryC(lua_State *L, SOCKET sock, char *in, int inLen,
+                 in[7]++;
+                 in[11] = 0; // Ignore EDNS
+         }
+-        qLen = humanDNSname((unsigned char *)in + 12, query, 490);
++        qLen = humanDNSname((unsigned char *)in + 12, query, 490, inLen - 12);
+         if(qLen > 0) {
+                 int qType = -1;
+                 lua_State *LT;

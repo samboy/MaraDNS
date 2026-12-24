@@ -34,8 +34,8 @@ AI assistance:
 * [TCP init send parameter](MaraDNS-tcpInitSend.patch.txt).  Make
   sure the `send` parameter is initialized with a TCP socket.
 
-As of 2026-09-01 (commit 0f46565c142377ab415d6c56a0e7ddd488ecc4f6), all 
-known (3 of them) security bugs found by AI have been patched.
+* [coLunacyDNS humanDNSname patch](coLunacyDNS-humanDNSname.patch.txt).
+  Have `humanDNSname()` in coLunacyDNS perform input bounds checking.
 
 While these patches do not fix a known security bugs, they are useful
 
