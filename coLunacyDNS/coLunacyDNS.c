@@ -936,13 +936,14 @@ void printBinary(char *s, int len) {
 
 /* Convert a raw over-the-wire DNS name (in) in to a human-readable
  * name.  Anything that is not [A-Za-z0-9\-\_] is converted in to {hex}
- * where "hex" is a hex number.  Return the length of the DNS name.
+ * where "hex" is a hex number.  Return the length of the "in" DNS name.
  * Compression pointer support.
  */
-int humanDNSname(unsigned char *in, char *out, int max) {
+int humanDNSname(unsigned char *in, char *out, int max, int lenIn) {
         int labelLen = 0;
         int inPoint = 0;
         int outPoint = 0;
+        if(inPoint >= lenIn) { return -1; }
         labelLen = in[inPoint];
 	
 	if(labelLen >= 64 || labelLen < 0) { // Compression pointer
@@ -955,7 +956,9 @@ int humanDNSname(unsigned char *in, char *out, int max) {
 
         while(labelLen > 0) {
                 char see = 0;
-                if(inPoint >= max || outPoint >= max) { return -1; }
+                if(inPoint >= max || outPoint >= max || inPoint >= lenIn + 1) { 
+                        return -1; 
+                }
                 inPoint++;
                 see = in[inPoint];
                 if((see >= '0' && see <= '9') ||
@@ -987,6 +990,7 @@ int humanDNSname(unsigned char *in, char *out, int max) {
                 labelLen--;
                 if(labelLen == 0) {
                         inPoint++;
+                        if(inPoint >= lenIn) { return -1; }
                         labelLen = in[inPoint];
 			if(labelLen >= 64 || labelLen < 0) { // Comp. pointer
         			if(outPoint + 1 >= max) {return -1;}
@@ -1673,9 +1677,11 @@ void resumeThread(int n) {
 
 
 		// Look in DNS packet for first A (IPv4 IP) record
+		// Note that "count" does not change in this loop
 		while(count > 12 && place < 450 && DNSanswer == 0) {
 			int len;
-			len = humanDNSname(in + place, discard, 500-place);
+			len = humanDNSname(in + place, discard, 500-place,
+                                           count - place);
 			if(len < 0) { break ; }
 			if(place > 450) { break; }	
 			place += len;
@@ -1878,7 +1884,7 @@ void processQueryC(lua_State *L, SOCKET sock, char *in, int inLen,
                 in[7]++;
                 in[11] = 0; // Ignore EDNS
         }
-        qLen = humanDNSname((unsigned char *)in + 12, query, 490);
+        qLen = humanDNSname((unsigned char *)in + 12, query, 490, inLen - 12);
         if(qLen > 0) {
                 int qType = -1;
                 lua_State *LT;
@@ -2165,7 +2171,7 @@ int main(int argc, char **argv) {
 
         if(argc != 2 || *argv[1] == '-') {
                 printf(
-"coLunacyDNS version 1.0.015 (MaraDNS 3.5.0041) starting\n\n");
+"coLunacyDNS version 1.0.016 (2026-12-24) starting\n\n");
         }
         set_time(); // Run this frequently to update timestamp
         // Get bindIp and returnIp from Lua script
@@ -2473,7 +2479,7 @@ int main(int argc, char **argv) {
                         svc_install_service();
                 }
         } else {
-                printf("coLunacyDNS version 1.0.015 (MaraDNS 3.5.0041)\n\n");
+                printf("coLunacyDNS version 1.0.016 (2026-12-24)\n\n");
                 printf(
                     "coLunacyDNS is a DNS server that is a Windows service\n\n"
                     "To install this service:\n\n\tcoLunacyDNS --install\n\n"
