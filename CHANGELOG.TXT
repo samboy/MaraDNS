@@ -1,5 +1,14 @@
 MaraDNS changelog
 
+   maradns-3.5.0042:
+   This is a stable release of MaraDNS:
+
+     * AI-assisted security reports patched.  
+       1. coLunacyDNS did not do input bounds checking in the
+          `humanDNSname()` function.
+
+     (202?-??-??)
+
    maradns-3.5.0041:
    This is a stable release of MaraDNS:
 
