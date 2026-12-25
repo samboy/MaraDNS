@@ -1,0 +1,50 @@
+commit 7fd7480e8a44437e49f07803cae762e6b0a81836
+Author: Sam Trenholme <git@samiam.org>
+Date:   Fri Dec 25 10:02:40 2026 -0600
+
+    coLunacyDNS: Fernando Mata Cano and I found more uninit being read
+    
+    Fernando pointed out one part of the code would still read a few bytes
+    of uninitialized data in coLunacyDNS.c.  I found another part of the
+    code which would also read uninitialized data.
+    
+    Also: Merry Christmas!
+
+diff --git a/coLunacyDNS/coLunacyDNS.c b/coLunacyDNS/coLunacyDNS.c
+index 355bee7..6e5d438 100644
+--- a/coLunacyDNS/coLunacyDNS.c
++++ b/coLunacyDNS/coLunacyDNS.c
+@@ -1685,12 +1685,14 @@ void resumeThread(int n) {
+ 			if(len < 0) { break ; }
+ 			if(place > 450) { break; }	
+ 			place += len;
++                        if(place + 10 >= count) { break; }
+ 			qtype = in[place + 1] << 8;
+ 			qtype |= in[place + 2] & 0xff;
+ 			if(first == 0) {
+ 				rdlength = in[place + 9] << 8;
+ 				rdlength |= in[place + 10] & 0xff;
+-				if(qtype == 1 && rdlength == 4) {
++				if(qtype == 1 && rdlength == 4 &&
++                                   place + 10 + rdlength < count) {
+ 					DNSanswer = 0;
+ 					DNSanswer|=(in[place + 11] & 0xff)<<24;
+ 					DNSanswer|=(in[place + 12] & 0xff)<<16;
+@@ -1698,7 +1700,8 @@ void resumeThread(int n) {
+ 					DNSanswer|=(in[place + 14] & 0xff);
+ 				}
+ 				// If we get an IPv6 address, use it
+-				if(qtype == 28 && rdlength == 16) {
++				if(qtype == 28 && rdlength == 16 &&
++                                   place + 10 + rdlength < count) {
+ 					// Any IPv4 address under 16777216
+ 					// (0.0.0.0/8) can be used here, see
+ 					// RFC6890 section 2.2.2.
+@@ -1890,6 +1893,7 @@ void processQueryC(lua_State *L, SOCKET sock, char *in, int inLen,
+                 lua_State *LT;
+                 int thread_status;
+                 char *threadName;
++                if(inLen < qLen + 14) { free(in); return; }
+                 qType = ((uint8_t)in[13 + qLen] * 256) + (uint8_t)in[14+qLen];
+ 		// We handle ANY (and HINFO) in a RFC8482 manner
+ 		if(qType == 255 || qType == 13) {
