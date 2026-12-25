@@ -1685,12 +1685,14 @@ void resumeThread(int n) {
 			if(len < 0) { break ; }
 			if(place > 450) { break; }	
 			place += len;
+                        if(place + 10 >= count) { break; }
 			qtype = in[place + 1] << 8;
 			qtype |= in[place + 2] & 0xff;
 			if(first == 0) {
 				rdlength = in[place + 9] << 8;
 				rdlength |= in[place + 10] & 0xff;
-				if(qtype == 1 && rdlength == 4) {
+				if(qtype == 1 && rdlength == 4 &&
+                                   place + 10 + rdlength < count) {
 					DNSanswer = 0;
 					DNSanswer|=(in[place + 11] & 0xff)<<24;
 					DNSanswer|=(in[place + 12] & 0xff)<<16;
@@ -1698,7 +1700,8 @@ void resumeThread(int n) {
 					DNSanswer|=(in[place + 14] & 0xff);
 				}
 				// If we get an IPv6 address, use it
-				if(qtype == 28 && rdlength == 16) {
+				if(qtype == 28 && rdlength == 16 &&
+                                   place + 10 + rdlength < count) {
 					// Any IPv4 address under 16777216
 					// (0.0.0.0/8) can be used here, see
 					// RFC6890 section 2.2.2.
@@ -1890,6 +1893,7 @@ void processQueryC(lua_State *L, SOCKET sock, char *in, int inLen,
                 lua_State *LT;
                 int thread_status;
                 char *threadName;
+                if(inLen < qLen + 14) { free(in); return; }
                 qType = ((uint8_t)in[13 + qLen] * 256) + (uint8_t)in[14+qLen];
 		// We handle ANY (and HINFO) in a RFC8482 manner
 		if(qType == 255 || qType == 13) {
@@ -2171,7 +2175,7 @@ int main(int argc, char **argv) {
 
         if(argc != 2 || *argv[1] == '-') {
                 printf(
-"coLunacyDNS version 1.0.016 (2026-12-24) starting\n\n");
+"coLunacyDNS version 1.0.017 (2026-12-25) starting\n\n");
         }
         set_time(); // Run this frequently to update timestamp
         // Get bindIp and returnIp from Lua script
@@ -2479,7 +2483,7 @@ int main(int argc, char **argv) {
                         svc_install_service();
                 }
         } else {
-                printf("coLunacyDNS version 1.0.016 (2026-12-24)\n\n");
+                printf("coLunacyDNS version 1.0.017 (2026-12-25)\n\n");
                 printf(
                     "coLunacyDNS is a DNS server that is a Windows service\n\n"
                     "To install this service:\n\n\tcoLunacyDNS --install\n\n"
