@@ -2175,7 +2175,7 @@ int main(int argc, char **argv) {
 
         if(argc != 2 || *argv[1] == '-') {
                 printf(
-"coLunacyDNS version 1.0.017 (2026-12-25) starting\n\n");
+"coLunacyDNS version 1.0.018 (2026-12-26) starting\n\n");
         }
         set_time(); // Run this frequently to update timestamp
         // Get bindIp and returnIp from Lua script
@@ -2483,7 +2483,7 @@ int main(int argc, char **argv) {
                         svc_install_service();
                 }
         } else {
-                printf("coLunacyDNS version 1.0.017 (2026-12-25)\n\n");
+                printf("coLunacyDNS version 1.0.018 (2026-12-26)\n\n");
                 printf(
                     "coLunacyDNS is a DNS server that is a Windows service\n\n"
                     "To install this service:\n\n\tcoLunacyDNS --install\n\n"
