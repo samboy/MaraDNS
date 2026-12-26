@@ -118,7 +118,6 @@ typedef struct {
         char *threadName;
         int qLen; // length of DNS query they want
         char *in; // Full DNS packet sent to us from client
-        int inLen; // Length of that packet
         SOCKET sockLocal; // Client -> coLunacyDNS
         SOCKET sockRemote; // coLunacyDNS -> remote DNS server
         ip_addr_T fromIp;
@@ -1525,7 +1524,7 @@ char *human2DNS(int *coDNSlen, char *z, lua_State *LT) {
 //    problem is.
 int newDNS(lua_State *L, lua_State *LT, char *threadName, int qLen,
                 SOCKET sock, ip_addr_T fromIp, uint16_t fromPort,
-                char *in, int inLeng) {
+                char *in) {
         int a;
         char *coDNSname;
         int coDNSlen = 0;
@@ -1623,7 +1622,6 @@ int newDNS(lua_State *L, lua_State *LT, char *threadName, int qLen,
                         remoteCo[a].fromIp = fromIp;
                         remoteCo[a].fromPort = fromPort;
                         remoteCo[a].in = in;
-                        remoteCo[a].inLen = inLeng;
                         remoteCo[a].coDNSname = coDNSname;
                         remoteCo[a].coDNSlen = coDNSlen;
                         remoteCo[a].upQueryID = rand16();
@@ -1814,8 +1812,7 @@ void resumeThread(int n) {
                 status = newDNS(remoteCo[n].L, remoteCo[n].LT,
                           remoteCo[n].threadName, remoteCo[n].qLen,
                           remoteCo[n].sockLocal, remoteCo[n].fromIp,
-                          remoteCo[n].fromPort, remoteCo[n].in,
-                          remoteCo[n].inLen);
+                          remoteCo[n].fromPort, remoteCo[n].in);
                 if(status == 1) {
                         return;
                 }
@@ -1981,7 +1978,7 @@ void processQueryC(lua_State *L, SOCKET sock, char *in, int inLen,
                 if(thread_status == LUA_YIELD) {
                         int status;
                         status = newDNS(L, LT, threadName, qLen, sock,
-                                        fromIp, fromPort, in, inLen);
+                                        fromIp, fromPort, in);
                         if(status == 1) {
                                 return;
                         }
