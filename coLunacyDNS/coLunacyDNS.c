@@ -1893,7 +1893,7 @@ void processQueryC(lua_State *L, SOCKET sock, char *in, int inLen,
                 lua_State *LT;
                 int thread_status;
                 char *threadName;
-                if(inLen < qLen + 14) { free(in); return; }
+                if(inLen < qLen + 17) { free(in); return; } 
                 qType = ((uint8_t)in[13 + qLen] * 256) + (uint8_t)in[14+qLen];
 		// We handle ANY (and HINFO) in a RFC8482 manner
 		if(qType == 255 || qType == 13) {
